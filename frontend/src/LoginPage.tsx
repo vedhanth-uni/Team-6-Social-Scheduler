@@ -111,6 +111,9 @@ function LoginForm() {
   )
 }
 
+//above, for the submit button there is a route that needs to be conditional. so when you login, it should call the token auth code 
+//and verify that the token works, then 
+
 function LoginPage() {
   return (
     <main className="login-page">

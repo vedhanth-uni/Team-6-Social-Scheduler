@@ -1,5 +1,5 @@
 import './DashboardPage.css';
-import {useState} from 'react';
+import {useState, useEffect} from 'react';
 import ViewDropdown from './components/ViewDropdown';
 import PrivacyToggle from './components/PrivacyToggle';
 import AddEventForm from './AddEventForm';
@@ -11,6 +11,7 @@ import ProfilePopup from './components/ProfilePopup';
 import FriendsChecklist from './components/FriendsChecklist';
 import {friends} from "./components/FriendsChecklist";
 import EditEventForm from './components/EditEventForm';
+import { supabase } from './api files/supabaseClient';
 
 function DashboardPage() {
     const currentMonth = new Date().toLocaleDateString('en-US', {
@@ -38,6 +39,22 @@ function DashboardPage() {
             console.error('Error creating the event:', error);
         }
     }
+
+    async function getEvents() {
+        const {data, error} = await supabase
+        .from("events")
+        .select("*")
+
+        if (error) {
+            console.log(error);
+        }
+
+        console.log(data);
+    }
+
+    useEffect(() => {
+        getEvents();
+    }, []);
 
     return (
         <div className='dashboard'>

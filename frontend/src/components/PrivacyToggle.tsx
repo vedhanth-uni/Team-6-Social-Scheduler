@@ -1,10 +1,14 @@
 
 
+
 function PrivacyToggle({selectedPrivacy, setSelectedPrivacy}){
+    
+    console.log(selectedPrivacy);
     const privacyOptions=[
         "Private",
         "Close",
-        "Professional"
+        "Professional",
+        "Public"
     ];
     const selectFunc = (privacy: string) => {
         if (selectedPrivacy.includes(privacy)) {

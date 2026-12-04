@@ -1,46 +1,44 @@
 import { useState } from "react";
 import '../FriendsChecklist.css';
+import type { CalendarFriend } from "../api files/friendsApi";
 
-function FriendsChecklist(){
+type FriendsChecklistProps = {
+    friends: CalendarFriend[];
+    onSelectionChange: (friendIds: string[]) => void; // sent up to the dashboard
+}
 
-    const friends = [ //temporary data, use actual data from backend later 
-        "Daniela",
-        "John",
-        "Manasi",
-        "Misha",
-        "Naysa",
-        "Vedhanth"
+function FriendsChecklist({ friends, onSelectionChange }: FriendsChecklistProps) {
+    const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
 
-    ];
-    const [selectedFriends, setSelectedFriends] = useState<string[]>([]); //stores the selected friends
-    const selectFunc = (friend: string)=>{
-        if(selectedFriends.includes(friend)){
-            setSelectedFriends(selectedFriends.filter((selected) => selected !== friend)); //remove a friend if they're already selected
-        }
-        else{
-            setSelectedFriends([...selectedFriends, friend]); //Add a friend if they haven't already been selected yet
-        }
+    const selectFunc = (friendId: string) => {
+        const updatedFriends = selectedFriends.includes(friendId)
+            ? selectedFriends.filter((id) => id !== friendId)
+            : [...selectedFriends, friendId];
+        setSelectedFriends(updatedFriends);
+        onSelectionChange(updatedFriends);
     }
 
-
-    return(
-        <div className = "friends-checklist-container">
-        <div className = "friends-checklist-box">
-            <h3>Friends</h3>
-            <div className = "friends-list">
-                {friends.map((friend)=>(
-                    <label className = "friends-option" key = {friend}>
-                        <input 
-                            type = "checkbox"
-                            checked = {selectedFriends.includes(friend)}
-                            onChange ={()=> selectFunc(friend)}
-
-                        />
-                        {friend}
-                    </label>
-                ))}
+    return (
+        <div className="friends-checklist-container">
+            <div className="friends-checklist-box">
+                <h3>Friends</h3>
+                <div className="friends-list">
+                    {friends.length === 0 && <p style={{ margin: 0, opacity: 0.7 }}>No friends yet</p>}
+                    {friends.map((friend) => (
+                        <label className="friends-option" key={friend.id}>
+                            <input
+                                type="checkbox"
+                                checked={selectedFriends.includes(friend.id)}
+                                onChange={() => selectFunc(friend.id)}
+                            />
+                            <span
+                                className="friend-color"
+                                style={{ backgroundColor: friend.color }}></span>
+                            {friend.name}
+                        </label>
+                    ))}
+                </div>
             </div>
-        </div>
         </div>
     )
 }

@@ -10,7 +10,7 @@ export interface CalendarEvent {
     endTime: string;
     location: string;
     description: string;
-    visibility: 'public' | 'private' | 'professional';
+    visibility: 'private' | 'professional' | 'close';
     rrule: string | null; //recurrence rule for repetition
 }
 
@@ -179,9 +179,9 @@ function AddEventForm({ onSave, onCancel }: AddEventFormProps) {
                         setVisibility(event.target.value as CalendarEvent['visibility'])
                     }
                 >
-                <option value="public">Private</option>
-                <option value="private">Professional</option>
-                <option value="professional">Close</option>
+                <option value="private">Private</option>
+                <option value="professional">Professional</option>
+                <option value="close">Close</option>
                 </select>
             </div>
 

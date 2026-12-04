@@ -12,6 +12,7 @@ interface EditableCalendarEvent{
     startTime: string;
     endTime: string;
     description: string;
+    rrule: string | null; 
 }
 
 interface EditEventFormProps{
@@ -22,12 +23,18 @@ interface EditEventFormProps{
 }
 
 function EditEventForm({event, onCancel, onDelete, onUpdate}:EditEventFormProps){
+    function getRecurrence(): string|null{
+        if(repeat === 'never'){
+            return null;
+        }
+        return `FREQ=${repeat.toUpperCase()}`;
+    }
     function handleUpdate(){
         if(!allDay && startTime >=endTime){
             alert('The end time cant be less than the start time');
             return;
         }
-        onUpdate({title, date, allDay, startTime: allDay? '' :startTime, endTime: allDay ? '' :endTime, location, description, visibility: privacyTag as CalendarEvent['visibility']})
+        onUpdate({title, date, allDay, startTime: allDay? '' :startTime, endTime: allDay ? '' :endTime, location, description, visibility: privacyTag as CalendarEvent['visibility'], rrule:getRecurrence()})
     }
     const [title, setTitle] = useState(event.title);
     const [date, setDate] = useState(event.date);
@@ -37,6 +44,10 @@ function EditEventForm({event, onCancel, onDelete, onUpdate}:EditEventFormProps)
     const [startTime, setStartTime] = useState(event.startTime);
     const [endTime, setEndTime] = useState(event.endTime);
     const [description, setDescription] = useState(event.description);
+    const [repeat, setRepeat] = useState(()=>{
+        if(!event.rrule) return 'never';
+        return event.rrule.replace('FREQ=', '').toLowerCase();
+    }); 
 
     return (
         <div className = "event-modal-backdrop"
@@ -132,6 +143,21 @@ function EditEventForm({event, onCancel, onDelete, onUpdate}:EditEventFormProps)
                         <option value="Close">Close</option>
                         <option value="Professional">Professional</option>
                         <option value="Public">Public</option>
+                    </select>
+                
+                </div>
+                <div className ="form-group">
+                    <label htmlFor="event-repeat">Repeat</label>
+                    <select
+                        id="event-repeat"
+                        value={repeat}
+                        onChange={(e) => setRepeat(e.target.value)}
+                    >
+                        <option value="never">Never</option>
+                        <option value="daily">Every day</option>
+                        <option value="weekly">Every week</option>
+                        <option value="monthly">Every month</option>
+                        <option value="yearly">Every year</option>
                     </select>
                 
                 </div>

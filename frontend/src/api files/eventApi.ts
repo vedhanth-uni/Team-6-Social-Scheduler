@@ -97,6 +97,7 @@ export async function updateCalendarEvent(eventId: number, event: CalendarEvent)
         end: event.allDay ? null : `${event.date}T${event.endTime}:00`,
         timezone: null,
         visibility: TO_VISIBILITY[event.visibility] ?? event.visibility,
+        rrule: event.rrule,
     };
     return apiFetch(`/events/${eventId}`, {
         method: "PATCH",

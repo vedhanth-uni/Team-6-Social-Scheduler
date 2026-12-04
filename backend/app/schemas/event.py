@@ -4,7 +4,7 @@ from typing import Literal
 
 from sqlmodel import SQLModel
 
-Visibility = Literal["public", "professional", "private"]
+Visibility = Literal["public", "close", "professional", "private"]
 
 
 class EventCreate(SQLModel):
@@ -57,3 +57,5 @@ class Occurrence(SQLModel):
     is_recurring: bool
     visibility: Visibility
     joined: bool
+    location: str | None = None
+    description: str | None = None

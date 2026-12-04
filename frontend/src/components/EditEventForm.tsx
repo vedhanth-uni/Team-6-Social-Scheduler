@@ -131,6 +131,7 @@ function EditEventForm({event, onCancel, onDelete, onUpdate}:EditEventFormProps)
                         <option value="Private">Private</option>
                         <option value="Close">Close</option>
                         <option value="Professional">Professional</option>
+                        <option value="Public">Public</option>
                     </select>
                 
                 </div>

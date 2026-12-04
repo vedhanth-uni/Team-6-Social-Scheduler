@@ -70,7 +70,7 @@ export interface FriendOccurrence {
     start: string;
     end: string;
     all_day: boolean;
-    visibility: 'public' | 'professional' | 'private';
+    visibility: 'public' | 'close' | 'professional' | 'private';
 }
 
 // shape the calendar UI works with

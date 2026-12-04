@@ -2,8 +2,8 @@
 #
 #   GET /friends/{profile_id}/events?start=...&end=...
 #
-# you have to be friends (accepted). private events never show. close and professional
-# friends both see public + professional for now, events don't have a "close" option yet.
+# you have to be friends (accepted). close friends see public + close, professional
+# friends see public + professional, private events never show.
 
 import uuid
 from datetime import datetime, timezone
@@ -24,9 +24,22 @@ from app.services import recurrence
 router = APIRouter(tags=["Friends"])
 
 VISIBLE_TO = {
-    "close": {"public", "professional"},
+    "close": {"public", "close"},
     "professional": {"public", "professional"},
 }
+
+
+def friendship_level(a: uuid.UUID, b: uuid.UUID, session: Session) -> str | None:
+    friendship = session.exec(
+        select(Friendship).where(
+            Friendship.status == STATUS_ACCEPTED,
+            or_(
+                (Friendship.sender_id == a) & (Friendship.reciever_id == b),
+                (Friendship.sender_id == b) & (Friendship.reciever_id == a),
+            ),
+        )
+    ).first()
+    return friendship.level if friendship else None
 
 
 class FriendOccurrence(BaseModel):
@@ -52,19 +65,11 @@ def friend_events(
     if end <= start:
         raise HTTPException(422, "end must be after start")
 
-    friendship = session.exec(
-        select(Friendship).where(
-            Friendship.status == STATUS_ACCEPTED,
-            or_(
-                (Friendship.sender_id == me.id) & (Friendship.reciever_id == profile_id),
-                (Friendship.sender_id == profile_id) & (Friendship.reciever_id == me.id),
-            ),
-        )
-    ).first()
-    if friendship is None:
+    level = friendship_level(me.id, profile_id, session)
+    if level is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "You're not friends with that user")
 
-    allowed = VISIBLE_TO.get(friendship.level, {"public"})
+    allowed = VISIBLE_TO.get(level, {"public"})
     cal_ids = select(Calendar.id).where(Calendar.owner_id == profile_id, Calendar.deleted_at == None)  # noqa: E711
     events = session.exec(
         select(Event).where(

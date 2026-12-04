@@ -5,7 +5,8 @@ import PrivacyToggle from './components/PrivacyToggle';
 import AddEventForm from './AddEventForm';
 import FindFriend from './components/FindFriend';
 import ImportButton from './components/ImportButton';
-import { createCalendarEvent, deleteCalendarEvent, updateCalendarEvent } from './api files/eventApi';
+import { createCalendarEvent, deleteCalendarEvent, updateCalendarEvent, getMyEvents } from './api files/eventApi';
+import type { MyEvent } from './api files/eventApi';
 import { getCalendarFriends, getFriendEvents, startOfWeek } from './api files/friendsApi';
 import type { CalendarFriend, FriendEvent } from './api files/friendsApi';
 import type { CalendarEvent } from './AddEventForm';
@@ -19,7 +20,7 @@ function DashboardPage() {
         year: 'numeric'
     });
     const [currentView, setCurrentView] = useState('Weekly');
-    const [selectedPrivacy, setSelectedPrivacy] = useState<string[]>([]);
+    const [selectedPrivacy, setSelectedPrivacy] = useState<string[]>(['Private', 'Close', 'Professional', 'Public']);
     const [selectedFriends, setSelectedFriends] = useState<string[]>([]); //friend ids (UUIDs) ticked in FriendsChecklist
     const [friends, setFriends] = useState<CalendarFriend[]>([]);
 
@@ -35,11 +36,13 @@ function DashboardPage() {
 
     //tracks whether add event popup is open
     const [showEventForm, setShowEventForm] = useState(false);
+    const [eventsVersion, setEventsVersion] = useState(0);
 
     async function handleSaveEvent(event: CalendarEvent) {
         try {
             await createCalendarEvent(event);
             setShowEventForm(false);
+            setEventsVersion((v) => v + 1);
         } catch (error) {
             console.error('Error creating the event:', error);
         }
@@ -102,6 +105,7 @@ function DashboardPage() {
                         friends={friends}
                         selectedFriends={selectedFriends}
                         privacyToggleSetting={selectedPrivacy}
+                        eventsVersion={eventsVersion}
                     />
                 </div>
             </div>
@@ -113,20 +117,11 @@ type EventProps = {
     friends: CalendarFriend[],
     selectedFriends: string[],
     privacyToggleSetting: string[];
+    eventsVersion: number;
 }
 
-function CalendarEvents({ friends, selectedFriends, privacyToggleSetting }: EventProps) {
-    const [selectedEvent, setSelectedEvent] = useState<{
-        id: number;
-        title: string;
-        location: string;
-        privacyTag: string;
-        date: string;
-        allDay: boolean;
-        startTime: string;
-        endTime: string;
-        description: string;
-    } | null>(null);
+function CalendarEvents({ friends, selectedFriends, privacyToggleSetting, eventsVersion }: EventProps) {
+    const [selectedEvent, setSelectedEvent] = useState<MyEvent | null>(null);
 
     const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -137,12 +132,14 @@ function CalendarEvents({ friends, selectedFriends, privacyToggleSetting }: Even
         return date;
     });
 
-    //fake event data (your own events are not wired up yet)
-    const [events, setEvents] = useState([
-        {id: 1, weekday: 2, timeStartPixels: 30, timeLengthPixels: 90, title: "Gym Sesh", privacyTag: "Private", location: "Lederle", date: "2026-11-18", allDay: true, startTime:"", endTime:"", description:"Gym Sesh at Lederle!"},
-        {id: 2, weekday: 1, timeStartPixels: 1140, timeLengthPixels: 180, title: "Partyyy", privacyTag: "Close", location: "At My House", date: "2026-11-18", allDay: true, startTime:"", endTime:"", description:"Party at my house!"},
-        {id: 3, weekday: 4, timeStartPixels: 885, timeLengthPixels: 50, title: "Class", privacyTag: "Professional", location: "White House", date: "2026-11-18", allDay: true, startTime:"", endTime:"", description:"Class time :)"},
-    ]);
+    const [events, setEvents] = useState<MyEvent[]>([]);
+    const [reload, setReload] = useState(0);
+
+    useEffect(() => {
+        getMyEvents(startOfWeek(currDate))
+            .then(setEvents)
+            .catch((error) => console.error('Error loading events:', error));
+    }, [currDate, eventsVersion, reload]);
 
     //real friends' events, loaded from the backend for the ticked friends
     const [friendEvents, setFriendEvents] = useState<FriendEvent[]>([]);
@@ -168,8 +165,8 @@ function CalendarEvents({ friends, selectedFriends, privacyToggleSetting }: Even
     async function handleDeleteEvent(eventId: number) {
         try {
             await deleteCalendarEvent(eventId);
-            setEvents(events.filter((event) => event.id !== eventId));
             setSelectedEvent(null);
+            setReload((r) => r + 1);
         }
         catch (error) {
             console.error("Error deleting event ", error);
@@ -180,20 +177,7 @@ function CalendarEvents({ friends, selectedFriends, privacyToggleSetting }: Even
         if (!selectedEvent) return;
         try {
             await updateCalendarEvent(selectedEvent.id, updatedEvent);
-            setEvents((prevEvents) =>
-                prevEvents.map((event) =>
-                    event.id === selectedEvent.id
-                        ? {
-                            ...event,
-                            title: updatedEvent.title,
-                            location: updatedEvent.location,
-                            description: updatedEvent.description,
-                            privacyTag: updatedEvent.visibility,
-                            allDay: updatedEvent.allDay,
-                        }
-                        : event
-                )
-            );
+            setReload((r) => r + 1);
             setSelectedEvent(null);
         } catch (error) {
             console.error("Error updating event:", error);
@@ -241,7 +225,7 @@ function CalendarEvents({ friends, selectedFriends, privacyToggleSetting }: Even
                 {events.map((event) => (
                     privacyToggleSetting.includes(event.privacyTag) ? (
                         <div
-                            key={event.id}
+                            key={`${event.id}-${event.date}-${event.timeStartPixels}`}
                             className='calendar-event'
                             onClick={() => setSelectedEvent(event)}
                             style={{

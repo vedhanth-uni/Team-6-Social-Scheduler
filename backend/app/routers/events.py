@@ -12,6 +12,7 @@ from app.auth_profile import current_profile, get_current_cal_id
 from app.models.profile import Profile
 from app.schemas.event import EventCreate, EventRead, EventUpdate, Occurrence
 from app.services import recurrence
+from app.routers.friend_events import VISIBLE_TO, friendship_level
 
 router = APIRouter(tags=["Events"])
 
@@ -29,6 +30,9 @@ def event_access(ev: Event, cal: Calendar, user: Profile, session: Session) -> A
     if ev.visibility == "public":
         return "view"
     if share and ev.visibility == "professional":
+        return "view"
+    level = friendship_level(cal.owner_id, user.id, session)
+    if level and ev.visibility in VISIBLE_TO.get(level, set()):
         return "view"
     return None
 
@@ -166,6 +170,8 @@ def list_events(
                 is_recurring=ev.rrule is not None,
                 visibility=ev.visibility,
                 joined=joined,
+                location=ev.location,
+                description=ev.description,
             ))
     out.sort(key=lambda o: o.start)
     return out

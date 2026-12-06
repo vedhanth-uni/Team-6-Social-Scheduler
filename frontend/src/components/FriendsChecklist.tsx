@@ -2,6 +2,7 @@ import { useState } from "react";
 import '../FriendsChecklist.css';
 import type { CalendarFriend } from "../api files/friendsApi";
 
+
 type FriendsChecklistProps = {
     friends: CalendarFriend[];
     onSelectionChange: (friendIds: string[]) => void; // sent up to the dashboard

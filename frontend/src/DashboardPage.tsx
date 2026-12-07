@@ -1,5 +1,6 @@
 import './DashboardPage.css';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import ViewDropdown from './components/ViewDropdown';
 import PrivacyToggle from './components/PrivacyToggle';
 import AddEventForm from './AddEventForm';
@@ -64,6 +65,7 @@ function DashboardPage() {
                     />
                 </div>
                 <FindFriend />
+                <Link to='/Feed' className='feed-link'>Feed</Link>
                 <ImportButton />
                 <ProfilePopup />
             </header>

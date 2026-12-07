@@ -324,3 +324,10 @@ html, body {
     cursor: pointer; 
     box-shadow: 3px 3px 8px rgba(57, 35, 17, 0.25);
 }
+.feed-link {
+    padding: 6px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid currentColor;
+}

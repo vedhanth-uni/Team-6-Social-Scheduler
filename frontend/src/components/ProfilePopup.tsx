@@ -34,6 +34,7 @@ function ProfilePopup(){
         <div className="profile-container">
             <button
                 className="profile-icon"
+                aria-label="Toggle profile"
                 onClick={() => setShowProfile(!showProfile)}
             >
                 <UserRound size={50} />

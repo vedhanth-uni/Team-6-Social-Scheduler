@@ -4,6 +4,7 @@ import { useState } from 'react';
 import LoginPage from './LoginPage';
 import DashboardPage from './DashboardPage';
 import FeedPage from './FeedPage';
+import FriendRespondPage from './FriendRespondPage';
 
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
         )
         } />
       <Route path='/Feed' element={<FeedPage/>}/>
+      <Route path='/friends/respond' element={<FriendRespondPage/>}/>
     </Routes>
   )
 }

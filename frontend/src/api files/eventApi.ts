@@ -34,9 +34,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const dateStr = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const timeStr = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-export async function getMyEvents(weekStart: Date): Promise<MyEvent[]> {
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekEnd.getDate() + 7);
+export async function getMyEvents(weekStart: Date, rangeEnd?: Date): Promise<MyEvent[]> {
+    const weekEnd = rangeEnd ? new Date(rangeEnd) : new Date(weekStart);
+    if (!rangeEnd) weekEnd.setDate(weekEnd.getDate() + 7);
 
     const qs = new URLSearchParams({
         start: weekStart.toISOString(),

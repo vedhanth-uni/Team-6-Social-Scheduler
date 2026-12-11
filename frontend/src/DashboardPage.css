@@ -129,6 +129,13 @@ html, body {
     font-size: 1rem;
     margin: 0;
 }
+.overlapping-event {
+    width: 65%;
+    left: auto;
+    right: 0;
+    background-color: rgba(108, 196, 72, 0.65);
+    z-index: 2;
+}
 
 .friend-event{
     width: 80%;

@@ -227,11 +227,19 @@ function CalendarEvents({ friends, selectedFriends, privacyToggleSetting, events
             <div className='canvas'>
                 {labels}
 
-                {events.map((event) => (
-                    privacyToggleSetting.includes(event.privacyTag) ? (
+                {events.map((event) => {
+                    const overlappingEvent = events.find(other =>
+                        other.id !== event.id &&
+                        other.id < event.id &&
+                        other.weekday === event.weekday && 
+                        other.date === event.date &&
+                        event.timeStartPixels < other.timeStartPixels + other.timeLengthPixels &&
+                        other.timeStartPixels <event.timeStartPixels + event.timeLengthPixels 
+                    )
+                    return privacyToggleSetting.includes(event.privacyTag) ? (
                         <div
                             key={`${event.id}-${event.date}-${event.timeStartPixels}`}
-                            className='calendar-event'
+                            className={`calendar-event ${overlappingEvent ? 'overlapping-event': ''}`}
                             onClick={() => setSelectedEvent(event)}
                             style={{
                                 gridColumnStart: `${event.weekday}`,
@@ -244,7 +252,7 @@ function CalendarEvents({ friends, selectedFriends, privacyToggleSetting, events
                             <p> {event.location} </p>
                         </div>
                     ) : (undefined)
-                ))}
+            })}
 
                 {friendEvents
                     .filter((event) => selectedFriends.includes(event.friendId))

@@ -61,3 +61,4 @@ psycopg-binary==3.3.6
 icalendar==7.3.2
 python-dateutil==2.9.0.post0
 PyJWT[crypto]==2.15.0
+pytest==9.2.0

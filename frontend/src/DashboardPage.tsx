@@ -5,6 +5,7 @@ import ViewDropdown from './components/ViewDropdown';
 import PrivacyToggle from './components/PrivacyToggle';
 import AddEventForm from './AddEventForm';
 import FindFriend from './components/FindFriend';
+import FriendsPanel from './components/FriendsPanel';
 import ImportButton from './components/ImportButton';
 import { createCalendarEvent, deleteCalendarEvent, updateCalendarEvent, getMyEvents } from './api files/eventApi';
 import type { MyEvent } from './api files/eventApi';
@@ -24,12 +25,13 @@ function DashboardPage() {
     const [selectedPrivacy, setSelectedPrivacy] = useState<string[]>(['Private', 'Close', 'Professional', 'Public']);
     const [selectedFriends, setSelectedFriends] = useState<string[]>([]); //friend ids (UUIDs) ticked in FriendsChecklist
     const [friends, setFriends] = useState<CalendarFriend[]>([]);
+    const [friendsVersion, setFriendsVersion] = useState(0); //bumped whenever the friends panel reloads its list
 
     useEffect(() => {
         getCalendarFriends()
             .then(setFriends)
             .catch((error) => console.error('Error loading friends:', error));
-    }, []);
+    }, [friendsVersion]);
 
     const handleFriendSelection = (friendIds: string[]) => {
         setSelectedFriends(friendIds);
@@ -65,6 +67,7 @@ function DashboardPage() {
                     />
                 </div>
                 <FindFriend />
+                <FriendsPanel onChange={() => setFriendsVersion((v) => v + 1)} />
                 <Link to='/Feed' className='feed-link'>Feed</Link>
                 <ImportButton />
                 <ProfilePopup />

@@ -88,7 +88,7 @@ function FeedPage() {
 
                 <nav className='feed-nav'>
                     <button className='feed-nav-item active'>Feed</button>
-                    <Link to='/Dash' className='feed-nav-item'>Friends</Link>
+                    <Link to='/Dash?panel=friends' className='feed-nav-item'>Friends</Link>
                     <Link to='/Dash' className='feed-nav-item'>My Calendar</Link>
                 </nav>
             </aside>

@@ -35,6 +35,7 @@ export async function acceptFriendRequest(requestId: number): Promise<FriendRequ
     return apiFetch(`/friend-requests/${requestId}/accept`, { method: 'POST' });
 }
 
+// the backend deletes the row on decline, so the request just disappears
 export async function declineFriendRequest(requestId: number): Promise<FriendRequest> {
     return apiFetch(`/friend-requests/${requestId}/decline`, { method: 'POST' });
 }
@@ -43,6 +44,7 @@ export async function fetchFriends(): Promise<Friend[]> {
     return apiFetch('/friends');
 }
 
+// unfriending deletes the row, so it's removed for both people
 export async function deleteFriend(profileId: string): Promise<void> {
     await apiFetch(`/friends/${profileId}`, { method: 'DELETE' });
 }

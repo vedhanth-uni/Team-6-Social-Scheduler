@@ -6,6 +6,7 @@ export interface UserProfile {
     display_name: string;
     email: string | null;
     calendar_id: number;
+    friend_count:number;
 }
 
 export async function getMyProfile(): Promise<UserProfile> {

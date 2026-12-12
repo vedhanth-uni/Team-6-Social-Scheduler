@@ -12,3 +12,12 @@ export interface UserProfile {
 export async function getMyProfile(): Promise<UserProfile> {
     return apiFetch('/me');
 }
+
+export async function updateProfileUsername(data: {
+    username?:string;
+    display_name?: string; }): Promise<UserProfile>{
+        return apiFetch('/me', {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+        });
+    }

@@ -120,6 +120,11 @@ html, body {
     padding: 3px;
 }
 
+.joined-event {
+    border-style: dashed;
+    cursor: default;
+}
+
 .calendar-event p {
     font-size: 1rem;
     margin: 0;

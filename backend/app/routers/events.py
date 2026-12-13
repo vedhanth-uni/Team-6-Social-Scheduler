@@ -12,7 +12,7 @@ from app.auth_profile import current_profile, get_current_cal_id
 from app.models.profile import Profile
 from app.schemas.event import EventCreate, EventRead, EventUpdate, Occurrence
 from app.services import recurrence
-from app.routers.friend_events import VISIBLE_TO, friendship_level
+from app.routers.friend_events import VISIBLE_TO, friendship_level, going_counts
 
 router = APIRouter(tags=["Events"])
 
@@ -87,6 +87,20 @@ def has_joined(event_id: int, user: Profile, session: Session) -> bool:
     ).first() is not None
 
 
+def joined_events(user: Profile, cal: Calendar, session: Session) -> list[tuple[Event, Profile]]:
+    # events you joined go on your own calendar as close-friends events, with who's hosting
+    out = []
+    for ev in session.exec(
+        select(Event).join(Attendee, Attendee.event_id == Event.id).where(
+            Attendee.user_id == user.id, Event.calendar_id != cal.id
+        )
+    ).all():
+        host_cal = session.get(Calendar, ev.calendar_id)
+        if host_cal and event_access(ev, host_cal, user, session):
+            out.append((ev, session.get(Profile, host_cal.owner_id)))
+    return out
+
+
 def to_read(ev: Event, access: Access, joined: bool) -> EventRead:
     return EventRead(
         **ev.model_dump(exclude={"start_local", "end_local"}),
@@ -157,9 +171,13 @@ def list_events(
     if not has_cal_access and not visible:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Calendar not found")
 
+    attending = joined_events(user, cal, session) if cal.owner_id == user.id else []
+    going = going_counts([ev.id for ev in visible] + [ev.id for ev, _ in attending], session)
+    rows = [(ev, None) for ev in visible] + attending
+
     out = []
-    for ev in visible:
-        joined = has_joined(ev.id, user, session)
+    for ev, host in rows:
+        joined = host is not None or has_joined(ev.id, user, session)
         for s, e in recurrence.expand(ev.start_local, ev.end_local, ev.timezone, ev.rrule, start, end):
             out.append(Occurrence(
                 event_id=ev.id,
@@ -168,10 +186,13 @@ def list_events(
                 end=e,
                 all_day=ev.all_day,
                 is_recurring=ev.rrule is not None,
-                visibility=ev.visibility,
+                visibility="close" if host else ev.visibility,
                 joined=joined,
                 location=ev.location,
                 description=ev.description,
+                going=going.get(ev.id, 1),
+                host=host.display_name if host else None,
+                rrule=ev.rrule,
             ))
     out.sort(key=lambda o: o.start)
     return out

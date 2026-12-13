@@ -74,6 +74,9 @@ export interface FriendOccurrence {
     end: string;
     all_day: boolean;
     visibility: 'public' | 'close' | 'professional' | 'private';
+    is_host: boolean;
+    going: number;
+    joined: boolean;
 }
 
 // shape the calendar UI works with

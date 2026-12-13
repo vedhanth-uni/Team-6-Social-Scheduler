@@ -37,6 +37,11 @@ function isThisWeek(date: Date): boolean {
     return date < weekEnd;
 }
 
+// the count from the server, plus or minus you if you've changed your mind since it loaded
+function goingCount(event: FeedEvent, joinedNow: boolean): number {
+    return event.going + (joinedNow ? 1 : 0) - (event.joined ? 1 : 0);
+}
+
 function FeedPage() {
     const [name, setName] = useState('');
     const [data, setData] = useState<FeedData | null>(null);
@@ -49,7 +54,10 @@ function FeedPage() {
             .then((me) => setName(me.display_name))
             .catch(() => setError('Please log in to see your feed.'));
         getFeed()
-            .then(setData)
+            .then((feed) => {
+                setData(feed);
+                setJoined(new Set(feed.events.filter((e) => e.joined).map((e) => e.eventId)));
+            })
             .catch((err) => setError(err instanceof Error ? err.message : 'Could not load your feed.'));
     }, []);
 
@@ -152,6 +160,9 @@ function FeedPage() {
                             </div>
 
                             <div className='feed-card-bottom'>
+                                <span className='feed-going'>
+                                    {goingCount(event, joined.has(event.eventId))} going
+                                </span>
                                 <div className='feed-card-actions'>
                                     <button
                                         className={joined.has(event.eventId) ? 'feed-join active' : 'feed-join'}

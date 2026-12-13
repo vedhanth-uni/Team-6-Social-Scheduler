@@ -15,6 +15,26 @@ function LoginForm({conditionalDash}: LoginPageProps) {
   const [mode, setMode] = useState<AuthMode>("login");
   const [message, setMessage] = useState<String>("Welcome!");
   const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+
+  async function handleForgotPassword() {
+    if (!email.trim()) {
+      setMessage("Please enter your email address first.");
+      return;
+    }
+
+    const {error} = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+
+    if (error) {
+      console.error("Password reset failed:", error.message);
+      setMessage("Could not send password reset email. Please try again.");
+      return;
+    }
+
+    setMessage("Password reset email sent! Please check your inbox.");
+  }
 
   //recall that this type for event might be wrong
   async function handleSubmit(e: React.SubmitEvent) {
@@ -36,7 +56,7 @@ function LoginForm({conditionalDash}: LoginPageProps) {
 
       if(error) {
         conditionalDash(false);
-        if (error.message = "Invalid login credentials") {
+        if (error.message === "Invalid login credentials") {
           setMessage("Username or password is incorrect. Please try again."); 
           return;
         }
@@ -85,6 +105,8 @@ function LoginForm({conditionalDash}: LoginPageProps) {
                 type="email"
                 placeholder="Enter your email"
                 autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -118,6 +140,16 @@ function LoginForm({conditionalDash}: LoginPageProps) {
           <button type="button" className="signup-button" onClick={() => {setMode("signup"); setIsSelected(true);}}>
             Sign-Up
           </button>
+
+          {mode === "login" && (
+            <button
+              type="button"
+              className="forgot-password-button"
+              onClick={handleForgotPassword}
+            >
+              Forgot Password?
+            </button>
+          )}
         </div>
       </section>   
       )}

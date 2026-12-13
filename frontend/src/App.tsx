@@ -5,7 +5,7 @@ import LoginPage from './LoginPage';
 import DashboardPage from './DashboardPage';
 import FeedPage from './FeedPage';
 import FriendRespondPage from './FriendRespondPage';
-
+import ResetPasswordPage from './ResetPasswordPage';
 
 function App() {
   const [loggedIn, setLoggedIn] = useState<boolean>(false);
@@ -27,6 +27,7 @@ function App() {
         } />
       <Route path='/Feed' element={<FeedPage/>}/>
       <Route path='/friends/respond' element={<FriendRespondPage/>}/>
+      <Route path='/reset-password' element={<ResetPasswordPage />} />
     </Routes>
   )
 }

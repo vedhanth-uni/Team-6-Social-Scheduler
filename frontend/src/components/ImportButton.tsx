@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react';
 import { importSchedule } from '../api files/importApi';
 
-function ImportButton() {
+interface ImportButtonProps {
+    onImported: () => void;
+}
+
+function ImportButton({ onImported }: ImportButtonProps) {
     const fileInput = useRef<HTMLInputElement>(null);
     const [status, setStatus] = useState('');
 
@@ -11,6 +15,7 @@ function ImportButton() {
         setStatus('Importing...');
         try {
             const r = await importSchedule(file);
+            if (r.created > 0) onImported(); // redraw the calendar with the new events
             setStatus(
                 `Imported ${r.created} event${r.created === 1 ? '' : 's'}` +
                 (r.duplicates ? `, ${r.duplicates} duplicate${r.duplicates === 1 ? '' : 's'} skipped` : '') +

@@ -1,6 +1,7 @@
 import './DashboardPage.css';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ViewDropdown from './components/ViewDropdown';
 import type { CalendarView } from './components/ViewDropdown';
 import MonthView from './components/MonthView';
@@ -18,7 +19,7 @@ import ProfilePopup from './components/ProfilePopup';
 import FriendsChecklist from './components/FriendsChecklist';
 import EditEventForm from './components/EditEventForm';
 import { useNow } from './hooks/useNow';
-import { addDays, buildMonthGrid, buildWeekDates, formatDateKey, isSameDay, minutesSinceMidnight, startOfWeek } from './lib/dates';
+import { addDays, addMonths, buildMonthGrid, buildWeekDates, formatDateKey, isSameDay, minutesSinceMidnight, startOfWeek } from './lib/dates';
 
 function DashboardPage() {
     const [currentView, setCurrentView] = useState<CalendarView>('Weekly');
@@ -27,7 +28,11 @@ function DashboardPage() {
     const [friends, setFriends] = useState<CalendarFriend[]>([]);
     //now = the client's clock (ticks every minute), viewDate = the day the calendar is showing
     const now = useNow();
-    const [viewDate] = useState(() => new Date()); //prev/next buttons would need setViewDate
+    const [viewDate, setViewDate] = useState(() => new Date());
+    //the arrows step a month in the monthly view and a week in the weekly view
+    const step = (direction: 1 | -1) =>
+        setViewDate((d) => (currentView === 'Weekly' ? addDays(d, 7 * direction) : addMonths(d, direction)));
+    const stepLabel = currentView === 'Weekly' ? 'week' : 'month';
     const currentMonth = viewDate.toLocaleDateString('en-US', {
         month: 'long',
         year: 'numeric'
@@ -142,10 +147,27 @@ function DashboardPage() {
                     className="dash-logo"
                 />
                 <div className="month-title">
+                    <button
+                        type="button"
+                        className="view-button month-nav-button"
+                        aria-label={`Previous ${stepLabel}`}
+                        onClick={() => step(-1)}
+                    >
+                        <ChevronLeft size={24} aria-hidden="true" />
+                    </button>
+                    <button
+                        type="button"
+                        className="view-button month-nav-button"
+                        aria-label={`Next ${stepLabel}`}
+                        onClick={() => step(1)}
+                    >
+                        <ChevronRight size={24} aria-hidden="true" />
+                    </button>
                     <input
                         id="current-month"
                         type="text"
                         value={currentMonth}
+                        aria-label="Showing"
                         readOnly
                     />
                 </div>

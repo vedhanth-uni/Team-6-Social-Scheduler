@@ -14,6 +14,11 @@ export function addDays(date: Date, days: number): Date {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
+//the 1st of the month `months` away from date's month (no day overflow, e.g. jan 31 + 1 -> feb 1)
+export function addMonths(date: Date, months: number): Date {
+    return new Date(date.getFullYear(), date.getMonth() + months, 1);
+}
+
 //sunday at midnight of the week containing date
 export function startOfWeek(date: Date): Date {
     return addDays(date, -date.getDay());

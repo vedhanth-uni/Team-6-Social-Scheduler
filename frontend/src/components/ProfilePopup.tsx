@@ -5,6 +5,7 @@ import { getMyProfile, updateProfileUsername } from '../api files/profileApi';
 import type { UserProfile } from '../api files/profileApi';
 import { fetchFriends } from '../api files/friendsApi';
 import type { Friend } from '../api files/friendsApi';
+import { supabase } from '../api files/supabaseClient';
 
 function ProfilePopup() {
     const [showProfile, setShowProfile] = useState(false);
@@ -43,6 +44,13 @@ function ProfilePopup() {
 
         fetchProfile();
     }, [showProfile]);
+
+    async function logOut() {
+        // 'local' ends the session in this browser only. AuthProvider sees it end and
+        // RequireAuth sends the page back to login
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+        if (error) console.error('Error logging out:', error);
+    }
 
     async function toggleFriends() {
         if (showFriends) {
@@ -229,6 +237,10 @@ function ProfilePopup() {
                         )}
                     </>
                 )}
+
+                <button type="button" className="logout-button" onClick={logOut}>
+                    Log out
+                </button>
             </div>
         )}
     </div>

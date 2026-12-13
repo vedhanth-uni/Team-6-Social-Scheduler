@@ -10,6 +10,9 @@ interface Occurrence {
     visibility: string;
     location: string | null;
     description: string | null;
+    going: number;
+    host: string | null;
+    rrule: string | null;
 }
 
 export interface MyEvent {
@@ -25,6 +28,9 @@ export interface MyEvent {
     startTime: string;
     endTime: string;
     description: string;
+    going?: number;
+    host?: string | null; // set when you joined someone else's event
+    rrule?: string | null;
 }
 
 const TO_LABEL: Record<string, string> = { private: 'Private', close: 'Close', professional: 'Professional', public: 'Public' };
@@ -60,6 +66,9 @@ export async function getMyEvents(weekStart: Date, rangeEnd?: Date): Promise<MyE
             startTime: o.all_day ? '' : timeStr(s),
             endTime: o.all_day ? '' : timeStr(e),
             description: o.description ?? '',
+            going: o.going,
+            host: o.host,
+            rrule: o.rrule,
         }));
 }
 

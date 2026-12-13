@@ -15,6 +15,8 @@ export interface FeedEvent {
     start: Date;
     end: Date;
     allDay: boolean;
+    going: number;
+    joined: boolean;
 }
 
 // a slot of your own time, used to grey out events you're busy for
@@ -50,7 +52,7 @@ export async function getFeed(): Promise<FeedData> {
     const perFriend = await Promise.all(
         friends.map(async (friend, i) => {
             const occ: FriendOccurrence[] = await apiFetch(`/friends/${friend.user.id}/events?${qs}`);
-            return occ.map((o): FeedEvent => ({
+            return occ.filter((o) => o.is_host).map((o): FeedEvent => ({
                 id: `${friend.user.id}-${o.event_id}-${o.start}`,
                 eventId: o.event_id,
                 hostName: friend.user.display_name,
@@ -60,6 +62,8 @@ export async function getFeed(): Promise<FeedData> {
                 start: new Date(o.start),
                 end: new Date(o.end),
                 allDay: o.all_day,
+                going: o.going,
+                joined: o.joined,
             }));
         }),
     );
@@ -67,8 +71,9 @@ export async function getFeed(): Promise<FeedData> {
     const events = perFriend.flat().sort((a, b) => a.start.getTime() - b.start.getTime());
 
     // your own events over the same window, so "For you" can skip the ones you're busy for
-    const mine: { start: string; end: string }[] = await apiFetch(`/events?${qs}`);
-    const busy = mine.map((o) => ({ start: new Date(o.start), end: new Date(o.end) }));
+    // (events you joined are on your calendar too, but they shouldn't hide themselves)
+    const mine: { start: string; end: string; host: string | null }[] = await apiFetch(`/events?${qs}`);
+    const busy = mine.filter((o) => !o.host).map((o) => ({ start: new Date(o.start), end: new Date(o.end) }));
 
     return { events, busy };
 }

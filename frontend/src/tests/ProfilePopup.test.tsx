@@ -5,7 +5,9 @@ import ProfilePopup from '../components/ProfilePopup';
 //mock the profile API so it doesn't make an actual backend request
 vi.mock('../api files/profileApi', () => ({
     getMyProfile: vi.fn(),
+    updateProfileUsername: vi.fn(),
 }));
+vi.mock('../api files/supabaseClient', () => ({ supabase: {} }));
 
 import { getMyProfile } from '../api files/profileApi';
 
@@ -17,6 +19,7 @@ describe('ProfilePopup', () => {
             display_name: 'Test User',
             email: 'test@example.com',
             calendar_id: 1,
+            friend_count: 0,
         });
 
         render(<ProfilePopup />);
@@ -38,6 +41,7 @@ describe('ProfilePopup', () => {
             display_name: 'Test User',
             email: 'test@example.com',
             calendar_id: 1,
+            friend_count: 0,
         });
 
         render(<ProfilePopup />);
@@ -63,6 +67,7 @@ describe('ProfilePopup', () => {
             display_name: 'Test User',
             email: 'test@example.com',
             calendar_id: 1,
+            friend_count: 0,
         });
 
         render(<ProfilePopup />);

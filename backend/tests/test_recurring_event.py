@@ -184,7 +184,9 @@ def test_list_recurring_events():
     start = datetime(2026, 12, 1, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     end = datetime(2026, 12, 31, 0, 0, tzinfo=ZoneInfo("America/New_York"))
 
-    with patch.object(events, "has_joined", return_value=False):
+    with patch.object(events, "has_joined", return_value=False), \
+            patch.object(events, "joined_events", return_value=[]), \
+            patch.object(events, "going_counts", return_value={}):
         result = events.list_events(
             cal_id=1,
             start=start,
@@ -238,7 +240,9 @@ def test_list_non_recurring_event():
     start = datetime(2026, 12, 1, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     end = datetime(2026, 12, 31, 0, 0, tzinfo=ZoneInfo("America/New_York"))
 
-    with patch.object(events, "has_joined", return_value=False):
+    with patch.object(events, "has_joined", return_value=False), \
+            patch.object(events, "joined_events", return_value=[]), \
+            patch.object(events, "going_counts", return_value={}):
         result = events.list_events(
             cal_id=1,
             start=start,
@@ -284,7 +288,9 @@ def test_list_recurring_events_outside_date_range():
     start = datetime(2026, 12, 25, 0, 0, tzinfo=ZoneInfo("America/New_York"))
     end = datetime(2026, 12, 31, 0, 0, tzinfo=ZoneInfo("America/New_York"))
 
-    with patch.object(events, "has_joined", return_value=False):
+    with patch.object(events, "has_joined", return_value=False), \
+            patch.object(events, "joined_events", return_value=[]), \
+            patch.object(events, "going_counts", return_value={}):
         result = events.list_events(
             cal_id=1,
             start=start,

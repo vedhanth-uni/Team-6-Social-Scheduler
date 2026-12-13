@@ -1,7 +1,7 @@
 import './LoginPage.css';
 import {supabase} from './api files/supabaseClient';
 import { useState } from "react";
-import { Link, useNavigate} from 'react-router';
+import { useNavigate } from 'react-router';
 
 type AuthMode = "login" | "signup";
 
@@ -11,9 +11,9 @@ type LoginPageProps = {
 
 //recall the braces around conditionalDash is DESTRUCTURING bc react sends props as a object containing the actual argument
 function LoginForm({conditionalDash}: LoginPageProps) {
-  const [isSelected, setIsSelected] = useState<Boolean>(false);
+  const [isSelected, setIsSelected] = useState<boolean>(false);
   const [mode, setMode] = useState<AuthMode>("login");
-  const [message, setMessage] = useState<String>("Welcome!");
+  const [message, setMessage] = useState<string>("Welcome!");
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
 

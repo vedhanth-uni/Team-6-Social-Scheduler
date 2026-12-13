@@ -12,7 +12,7 @@ interface EditableCalendarEvent{
     startTime: string;
     endTime: string;
     description: string;
-    rrule: string | null; 
+    rrule?: string | null;
 }
 
 interface EditEventFormProps{
@@ -24,6 +24,7 @@ interface EditEventFormProps{
 
 function EditEventForm({event, onCancel, onDelete, onUpdate}:EditEventFormProps){
     function getRecurrence(): string|null{
+        if(repeat === startRepeat) return event.rrule ?? null; //unchanged: keep the full rule (BYDAY, skipped dates)
         if(repeat === 'never'){
             return null;
         }
@@ -44,10 +45,8 @@ function EditEventForm({event, onCancel, onDelete, onUpdate}:EditEventFormProps)
     const [startTime, setStartTime] = useState(event.startTime);
     const [endTime, setEndTime] = useState(event.endTime);
     const [description, setDescription] = useState(event.description);
-    const [repeat, setRepeat] = useState(()=>{
-        if(!event.rrule) return 'never';
-        return event.rrule.replace('FREQ=', '').toLowerCase();
-    }); 
+    const startRepeat = /FREQ=(\w+)/i.exec(event.rrule ?? '')?.[1]?.toLowerCase() ?? 'never';
+    const [repeat, setRepeat] = useState(startRepeat);
 
     return (
         <div className = "event-modal-backdrop"

@@ -129,6 +129,11 @@ function DashboardPage() {
         }
     }
 
+    // joined events belong to someone else, so there's nothing to edit
+    const openEvent = (event: MyEvent) => {
+        if (!event.host) setSelectedEvent(event);
+    };
+
     return (
         <div className='dashboard'>
             <header className='toolbar'>
@@ -189,7 +194,7 @@ function DashboardPage() {
                             friends={friends}
                             events={visibleEvents}
                             friendEvents={visibleFriendEvents}
-                            onSelectEvent={setSelectedEvent}
+                            onSelectEvent={openEvent}
                             now={now}
                             viewDate={viewDate}
                         />
@@ -198,7 +203,7 @@ function DashboardPage() {
                             friends={friends}
                             events={visibleEvents}
                             friendEvents={visibleFriendEvents}
-                            onSelectEvent={setSelectedEvent}
+                            onSelectEvent={openEvent}
                             now={now}
                             viewDate={viewDate}
                         />
@@ -290,7 +295,7 @@ function CalendarEvents({ friends, events, friendEvents, onSelectEvent, now, vie
                     return (
                     <div
                         key={`${event.id}-${event.date}-${event.timeStartPixels}`}
-                        className={`calendar-event ${overlappingEvent ? 'overlapping-event' : ''}`}
+                        className={`calendar-event ${overlappingEvent ? 'overlapping-event' : ''} ${event.host ? 'joined-event' : ''}`}
                         onClick={() => onSelectEvent(event)}
                         style={{
                             gridColumnStart: `${event.weekday}`,
@@ -301,7 +306,7 @@ function CalendarEvents({ friends, events, friendEvents, onSelectEvent, now, vie
                         }}
                     >
                         <h1> {event.title} </h1>
-                        <p> {event.location} </p>
+                        <p> {event.host ? `Going · ${event.host}` : event.location} </p>
                     </div>
                     )
                 })}

@@ -1,8 +1,7 @@
 // the page the Accept / Decline buttons in a friend request email open:
 //   /friends/respond?token=...&action=accept|decline
 //
-// not logged in -> send them to the login page. ?next= is added so the login page can bring them back
-//                  here once that's wired up (auth branch) -- for now they just click the email link again
+// not logged in -> send them to the login page with ?next= so it brings them back here after login
 // logged in     -> do the accept/decline right away (that's what the email button said) and show the result
 //
 // the token only works for the account the email was sent to, the backend checks that.

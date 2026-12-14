@@ -1,12 +1,15 @@
 import './LoginPage.css';
 import {supabase} from './api files/supabaseClient';
 import { useState } from "react";
+import { Navigate, useLocation } from 'react-router';
+import { useAuth } from './auth/useAuth';
 import { Link, useNavigate} from 'react-router';
 
 type AuthMode = "login" | "signup";
 
-type LoginPageProps = {
-  conditionalDash: (setTo: boolean) => void
+// only same-site paths, so ?next= can't send someone to another website
+function safeNext(next: string | null): string | null {
+  return next && next.startsWith('/') && !next.startsWith('//') ? next : null;
 }
 
 //recall the braces around conditionalDash is DESTRUCTURING bc react sends props as a object containing the actual argument
@@ -15,6 +18,8 @@ function LoginForm({conditionalDash}: LoginPageProps) {
   const [mode, setMode] = useState<AuthMode>("login");
   const [message, setMessage] = useState<String>("Welcome!");
   const navigate = useNavigate();
+  const { session, loading } = useAuth();
+  const location = useLocation();
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [email, setEmail] = useState("");
 
@@ -54,7 +59,7 @@ function LoginForm({conditionalDash}: LoginPageProps) {
         email,
         password
       });
-
+      
       if (error) {
         conditionalDash(false);
 
@@ -69,10 +74,10 @@ function LoginForm({conditionalDash}: LoginPageProps) {
         return;
       }
 
+      // AuthProvider picks up the new session and the redirect below sends them on
       setShowForgotPassword(false);
       conditionalDash(true);
       setMessage("Login Successful!");
-      navigate("/Dash");
       console.log('Logged in user:', data.user);
 
     } else {
@@ -84,15 +89,24 @@ function LoginForm({conditionalDash}: LoginPageProps) {
       if(error) {
         console.error('signup failed:', error.message);
         setMessage("Signup Failed:" + error.message);
-        conditionalDash(false);
         return;
       } 
 
       console.log('Signed up user:', data.user);
       setMessage("Sign-up Successful! Please click the link in your email to create your account, and then login normally.");
-      conditionalDash(false);
     }
     
+  }
+
+  if (loading) return <p role="status">Loading…</p>;
+  if (session) {
+    // logged in: go where they were headed before login, else the dashboard.
+    // RequireAuth passes the page they tried to open as state.from,
+    // the friend request email page passes ?next=/friends/respond?...
+    const from = location.state?.from;
+    const next = safeNext(new URLSearchParams(location.search).get('next'));
+    const to = from ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}` : next ?? '/Dash';
+    return <Navigate to={to} replace />;
   }
 
   return (
@@ -166,10 +180,7 @@ function LoginForm({conditionalDash}: LoginPageProps) {
   )
 }
 
-//above, for the submit button there is a route that needs to be conditional. so when you login, it should call the token auth code 
-//and verify that the token works, then 
-
-function LoginPage({conditionalDash}: LoginPageProps) {
+function LoginPage() {
   return (
     <main className="login-page">
       <div className = "logo-container">
@@ -189,7 +200,7 @@ function LoginPage({conditionalDash}: LoginPageProps) {
       </div>
 
       <section className="login-container">
-        <LoginForm conditionalDash={conditionalDash}/>
+        <LoginForm/>
       </section>
     </main>
   );

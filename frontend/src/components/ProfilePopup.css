@@ -150,3 +150,25 @@
     border: 1px solid #6CC448;
 }
 
+
+.logout-button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 16px;
+    background-color: transparent;
+    color: #392311;
+    border: 2px solid #392311;
+    border-radius: 8px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.logout-button:hover,
+.logout-button:focus-visible {
+    background-color: #392311;
+    color: #FFE6D0;
+}

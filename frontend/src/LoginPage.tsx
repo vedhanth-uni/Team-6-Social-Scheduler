@@ -3,9 +3,13 @@ import {supabase} from './api files/supabaseClient';
 import { useState } from "react";
 import { Navigate, useLocation } from 'react-router';
 import { useAuth } from './auth/useAuth';
-import { Link, useNavigate} from 'react-router';
+//import { Link, useNavigate} from 'react-router';
 
 type AuthMode = "login" | "signup";
+
+type LoginPageProps = {
+  conditionalDash: (setTo: boolean) => void
+}
 
 // only same-site paths, so ?next= can't send someone to another website
 function safeNext(next: string | null): string | null {
@@ -17,7 +21,7 @@ function LoginForm({conditionalDash}: LoginPageProps) {
   const [isSelected, setIsSelected] = useState<Boolean>(false);
   const [mode, setMode] = useState<AuthMode>("login");
   const [message, setMessage] = useState<String>("Welcome!");
-  const navigate = useNavigate();
+  //const navigate = useNavigate();
   const { session, loading } = useAuth();
   const location = useLocation();
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -78,6 +82,7 @@ function LoginForm({conditionalDash}: LoginPageProps) {
       setShowForgotPassword(false);
       conditionalDash(true);
       setMessage("Login Successful!");
+      navigate("/Dash");
       console.log('Logged in user:', data.user);
 
     } else {
@@ -89,11 +94,13 @@ function LoginForm({conditionalDash}: LoginPageProps) {
       if(error) {
         console.error('signup failed:', error.message);
         setMessage("Signup Failed:" + error.message);
+        conditionalDash(false);
         return;
       } 
 
       console.log('Signed up user:', data.user);
       setMessage("Sign-up Successful! Please click the link in your email to create your account, and then login normally.");
+      conditionalDash(false);
     }
     
   }
@@ -180,7 +187,9 @@ function LoginForm({conditionalDash}: LoginPageProps) {
   )
 }
 
-function LoginPage() {
+//above, for the submit button there is a route that needs to be conditional. so when you login, it should call the token auth code 
+//and verify that the token works, then 
+function LoginPage({conditionalDash}: LoginPageProps) {
   return (
     <main className="login-page">
       <div className = "logo-container">
@@ -200,8 +209,7 @@ function LoginPage() {
       </div>
 
       <section className="login-container">
-        <LoginForm/>
-      </section>
+        <LoginForm conditionalDash={conditionalDash}/>      </section>
     </main>
   );
 }

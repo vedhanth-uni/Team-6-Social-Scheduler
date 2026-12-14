@@ -38,6 +38,7 @@ pydantic_core==2.50.0
 Pygments==2.21.0
 python-dotenv==1.2.4
 python-multipart==0.0.32
+pytest==9.2.0
 PyYAML==6.0.3
 requests==2.34.2
 rich==15.0.0

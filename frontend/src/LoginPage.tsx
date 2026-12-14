@@ -1,7 +1,7 @@
 import './LoginPage.css';
 import {supabase} from './api files/supabaseClient';
 import { useState } from "react";
-import { useNavigate } from 'react-router';
+import { Link, useNavigate} from 'react-router';
 
 type AuthMode = "login" | "signup";
 
@@ -11,10 +11,11 @@ type LoginPageProps = {
 
 //recall the braces around conditionalDash is DESTRUCTURING bc react sends props as a object containing the actual argument
 function LoginForm({conditionalDash}: LoginPageProps) {
-  const [isSelected, setIsSelected] = useState<boolean>(false);
+  const [isSelected, setIsSelected] = useState<Boolean>(false);
   const [mode, setMode] = useState<AuthMode>("login");
-  const [message, setMessage] = useState<string>("Welcome!");
+  const [message, setMessage] = useState<String>("Welcome!");
   const navigate = useNavigate();
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [email, setEmail] = useState("");
 
   async function handleForgotPassword() {
@@ -54,17 +55,21 @@ function LoginForm({conditionalDash}: LoginPageProps) {
         password
       });
 
-      if(error) {
+      if (error) {
         conditionalDash(false);
+
         if (error.message === "Invalid login credentials") {
-          setMessage("Username or password is incorrect. Please try again."); 
+          setMessage("Username or password is incorrect. Please try again.");
+          setShowForgotPassword(true);
           return;
         }
+
         console.error('login failed: ', error.message);
-        setMessage("Login Failed: " + error.message); 
+        setMessage("Login Failed: " + error.message);
         return;
       }
 
+      setShowForgotPassword(false);
       conditionalDash(true);
       setMessage("Login Successful!");
       navigate("/Dash");
@@ -126,6 +131,16 @@ function LoginForm({conditionalDash}: LoginPageProps) {
             <button type="submit" className="signup-button">
               {mode === "login" ? "Log In" : "Create Account"} 
             </button>
+
+            {mode === "login" && showForgotPassword && (
+              <button
+                type="button"
+                className="forgot-password-button"
+                onClick={handleForgotPassword}
+              >
+                Forgot Password?
+              </button>
+            )}
           </form>
         </section>
       ) : ( 
@@ -137,19 +152,13 @@ function LoginForm({conditionalDash}: LoginPageProps) {
             Login
           </button>
 
-          <button type="button" className="signup-button" onClick={() => {setMode("signup"); setIsSelected(true);}}>
+          <button type="button" className="signup-button" onClick={() => {
+            setMode("signup"); 
+            setShowForgotPassword(false); 
+            setIsSelected(true);
+            }}>
             Sign-Up
           </button>
-
-          {mode === "login" && (
-            <button
-              type="button"
-              className="forgot-password-button"
-              onClick={handleForgotPassword}
-            >
-              Forgot Password?
-            </button>
-          )}
         </div>
       </section>   
       )}

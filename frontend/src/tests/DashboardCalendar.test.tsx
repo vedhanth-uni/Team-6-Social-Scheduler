@@ -65,4 +65,36 @@ describe('Dashboard calendar', () => {
         expect(dateKey(end as Date)).toBe('2027-1-3');
         expect(await screen.findByText('Class')).toBeInTheDocument();
     });
+
+    it('steps through months with the arrows in the monthly view', async () => {
+        render(<MemoryRouter><DashboardPage /></MemoryRouter>);
+        await screen.findByText('Class');
+        fireEvent.click(screen.getByRole('button', { name: /▾/ }));
+        fireEvent.click(screen.getByRole('button', { name: 'Monthly' }));
+        expect(screen.getByLabelText('Showing')).toHaveValue('December 2026');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+        expect(screen.getByLabelText('Showing')).toHaveValue('January 2027');
+        await waitFor(() => {
+            const [start, end] = getMyEventsMock.mock.calls.at(-1)!;
+            expect(dateKey(start)).toBe('2026-12-27');
+            expect(dateKey(end as Date)).toBe('2027-2-7');
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+        expect(screen.getByLabelText('Showing')).toHaveValue('November 2026');
+    });
+
+    it('steps a week at a time in the weekly view', async () => {
+        render(<MemoryRouter><DashboardPage /></MemoryRouter>);
+        await screen.findByText('Class');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Next week' }));
+
+        await waitFor(() => {
+            const [start] = getMyEventsMock.mock.calls.at(-1)!;
+            expect(dateKey(start)).toBe('2026-12-13');
+        });
+    });
 });

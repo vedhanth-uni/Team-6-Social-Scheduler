@@ -59,6 +59,19 @@ html, body {
 .month-title {
     flex-shrink: 0;
     min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.month-nav-button {
+    justify-content: center;
+    padding: 6px 8px;
+    cursor: pointer;
+}
+
+.month-nav-button + .month-nav-button {
+    margin-right: 8px;
 }
 .month-title input {
     max-width: 100%;

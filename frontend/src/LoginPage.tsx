@@ -3,7 +3,7 @@ import {supabase} from './api files/supabaseClient';
 import { useState } from "react";
 import { Navigate, useLocation } from 'react-router';
 import { useAuth } from './auth/useAuth';
-//import { Link, useNavigate} from 'react-router';
+import { Link, useNavigate} from 'react-router';
 
 type AuthMode = "login" | "signup";
 
@@ -21,7 +21,7 @@ function LoginForm({conditionalDash}: LoginPageProps) {
   const [isSelected, setIsSelected] = useState<Boolean>(false);
   const [mode, setMode] = useState<AuthMode>("login");
   const [message, setMessage] = useState<String>("Welcome!");
-  //const navigate = useNavigate();
+  const navigate = useNavigate();
   const { session, loading } = useAuth();
   const location = useLocation();
   const [showForgotPassword, setShowForgotPassword] = useState(false);

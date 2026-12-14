@@ -1,12 +1,18 @@
 import { apiFetch } from './api';
 
+export interface ImportIssue {
+    uid: string | null;
+    title: string | null;
+    reason: string;
+}
+
 export interface ImportResult {
     created: number;
     duplicates: number;
     event_ids: number[];
-    skipped: unknown[];
-    failed: unknown[];
-    warnings: string[];
+    skipped: ImportIssue[];
+    failed: ImportIssue[];
+    warnings: ImportIssue[];
 }
 
 export async function importSchedule(

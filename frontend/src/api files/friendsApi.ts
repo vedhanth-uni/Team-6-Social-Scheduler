@@ -1,5 +1,4 @@
 import { apiFetch } from './api';
-import { formatDateKey } from '../lib/dates';
 
 // ---- shapes match backend/app/schemas/friend.py ----
 
@@ -36,7 +35,6 @@ export async function acceptFriendRequest(requestId: number): Promise<FriendRequ
     return apiFetch(`/friend-requests/${requestId}/accept`, { method: 'POST' });
 }
 
-// the backend deletes the row on decline, so the request just disappears
 export async function declineFriendRequest(requestId: number): Promise<FriendRequest> {
     return apiFetch(`/friend-requests/${requestId}/decline`, { method: 'POST' });
 }
@@ -45,7 +43,6 @@ export async function fetchFriends(): Promise<Friend[]> {
     return apiFetch('/friends');
 }
 
-// unfriending deletes the row, so it's removed for both people
 export async function deleteFriend(profileId: string): Promise<void> {
     await apiFetch(`/friends/${profileId}`, { method: 'DELETE' });
 }
@@ -74,9 +71,6 @@ export interface FriendOccurrence {
     end: string;
     all_day: boolean;
     visibility: 'public' | 'close' | 'professional' | 'private';
-    is_host: boolean;
-    going: number;
-    joined: boolean;
 }
 
 // shape the calendar UI works with
@@ -91,7 +85,6 @@ export interface CalendarFriend {
 export interface FriendEvent {
     id: number;
     friendId: string;
-    date: string;             // local "YYYY-MM-DD" of the start, used by the monthly view
     weekday: number;          // 1 = Sun ... 7 = Sat
     timeStartPixels: number;  // 1 px = 1 minute from midnight
     timeLengthPixels: number;
@@ -125,11 +118,13 @@ export function startOfWeek(date: Date): Date {
     return d;
 }
 
-// rangeStart/rangeEnd: the week (weekly view) or the whole month grid (monthly view)
-export async function getFriendEvents(friendId: string, rangeStart: Date, rangeEnd: Date): Promise<FriendEvent[]> {
+export async function getFriendEvents(friendId: string, weekStart: Date): Promise<FriendEvent[]> {
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+
     const qs = new URLSearchParams({
-        start: rangeStart.toISOString(),
-        end: rangeEnd.toISOString(),
+        start: weekStart.toISOString(),
+        end: weekEnd.toISOString(),
     });
     const occurrences: FriendOccurrence[] = await apiFetch(`/friends/${friendId}/events?${qs}`);
 
@@ -139,11 +134,10 @@ export async function getFriendEvents(friendId: string, rangeStart: Date, rangeE
             const e = new Date(o.end);
             return { o, s, e };
         })
-        .filter(({ s }) => s >= rangeStart) // skip events that began before the range
+        .filter(({ s }) => s >= weekStart) // skip events that began in a previous week
         .map(({ o, s, e }): FriendEvent => ({
             id: o.event_id,
             friendId,
-            date: formatDateKey(s),
             weekday: s.getDay() + 1,
             timeStartPixels: o.all_day ? 0 : s.getHours() * 60 + s.getMinutes(),
             timeLengthPixels: o.all_day ? 30 : Math.max(15, (e.getTime() - s.getTime()) / 60000),

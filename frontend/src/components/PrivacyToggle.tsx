@@ -1,12 +1,7 @@
 
 
 
-interface PrivacyToggleProps {
-    selectedPrivacy: string[];
-    setSelectedPrivacy: (privacy: string[]) => void;
-}
-
-function PrivacyToggle({selectedPrivacy, setSelectedPrivacy}: PrivacyToggleProps){
+function PrivacyToggle({selectedPrivacy, setSelectedPrivacy}){
     
     console.log(selectedPrivacy);
     const privacyOptions=[

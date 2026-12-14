@@ -59,6 +59,3 @@ class Occurrence(SQLModel):
     joined: bool
     location: str | None = None
     description: str | None = None
-    going: int = 1
-    host: str | None = None
-    rrule: str | None = None

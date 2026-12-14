@@ -3,6 +3,7 @@ import {supabase} from './api files/supabaseClient';
 import { useState } from "react";
 import { Navigate, useLocation } from 'react-router';
 import { useAuth } from './auth/useAuth';
+import { Link, useNavigate} from 'react-router';
 
 type AuthMode = "login" | "signup";
 
@@ -11,12 +12,15 @@ function safeNext(next: string | null): string | null {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : null;
 }
 
-function LoginForm() {
-  const [isSelected, setIsSelected] = useState<boolean>(false);
+//recall the braces around conditionalDash is DESTRUCTURING bc react sends props as a object containing the actual argument
+function LoginForm({conditionalDash}: LoginPageProps) {
+  const [isSelected, setIsSelected] = useState<Boolean>(false);
   const [mode, setMode] = useState<AuthMode>("login");
-  const [message, setMessage] = useState<string>("Welcome!");
+  const [message, setMessage] = useState<String>("Welcome!");
+  const navigate = useNavigate();
   const { session, loading } = useAuth();
   const location = useLocation();
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [email, setEmail] = useState("");
 
   async function handleForgotPassword() {
@@ -55,18 +59,24 @@ function LoginForm() {
         email,
         password
       });
+      
+      if (error) {
+        conditionalDash(false);
 
-      if(error) {
         if (error.message === "Invalid login credentials") {
-          setMessage("Username or password is incorrect. Please try again."); 
+          setMessage("Username or password is incorrect. Please try again.");
+          setShowForgotPassword(true);
           return;
         }
+
         console.error('login failed: ', error.message);
-        setMessage("Login Failed: " + error.message); 
+        setMessage("Login Failed: " + error.message);
         return;
       }
 
       // AuthProvider picks up the new session and the redirect below sends them on
+      setShowForgotPassword(false);
+      conditionalDash(true);
       setMessage("Login Successful!");
       console.log('Logged in user:', data.user);
 
@@ -135,6 +145,16 @@ function LoginForm() {
             <button type="submit" className="signup-button">
               {mode === "login" ? "Log In" : "Create Account"} 
             </button>
+
+            {mode === "login" && showForgotPassword && (
+              <button
+                type="button"
+                className="forgot-password-button"
+                onClick={handleForgotPassword}
+              >
+                Forgot Password?
+              </button>
+            )}
           </form>
         </section>
       ) : ( 
@@ -146,19 +166,13 @@ function LoginForm() {
             Login
           </button>
 
-          <button type="button" className="signup-button" onClick={() => {setMode("signup"); setIsSelected(true);}}>
+          <button type="button" className="signup-button" onClick={() => {
+            setMode("signup"); 
+            setShowForgotPassword(false); 
+            setIsSelected(true);
+            }}>
             Sign-Up
           </button>
-
-          {mode === "login" && (
-            <button
-              type="button"
-              className="forgot-password-button"
-              onClick={handleForgotPassword}
-            >
-              Forgot Password?
-            </button>
-          )}
         </div>
       </section>   
       )}

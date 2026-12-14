@@ -63,13 +63,12 @@ function LoginForm({conditionalDash}: LoginPageProps) {
         email,
         password
       });
-      
+      setShowForgotPassword(true);
       if (error) {
         conditionalDash(false);
 
         if (error.message === "Invalid login credentials") {
           setMessage("Username or password is incorrect. Please try again.");
-          setShowForgotPassword(true);
           return;
         }
 
@@ -169,7 +168,10 @@ function LoginForm({conditionalDash}: LoginPageProps) {
         <p className="login-subtitle">Please login or create account</p>
 
         <div className="login-buttons">
-          <button type="button" className="login-button" onClick={() => {setMode("login"); setIsSelected(true);}}>
+          <button type="button" className="login-button" onClick={() => {
+            setMode("login"); 
+            setShowForgotPassword(true);  
+            setIsSelected(true);}}>
             Login
           </button>
 

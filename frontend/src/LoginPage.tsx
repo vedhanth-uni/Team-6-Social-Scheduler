@@ -1,15 +1,40 @@
 import './LoginPage.css';
 import {supabase} from './api files/supabaseClient';
 import { useState } from "react";
-import { Link } from 'react-router';
+import { useNavigate } from 'react-router';
 
 type AuthMode = "login" | "signup";
 
+type LoginPageProps = {
+  conditionalDash: (setTo: boolean) => void
+}
 
-function LoginForm() {
-  const [isSelected, setIsSelected] = useState<Boolean>(false);
+//recall the braces around conditionalDash is DESTRUCTURING bc react sends props as a object containing the actual argument
+function LoginForm({conditionalDash}: LoginPageProps) {
+  const [isSelected, setIsSelected] = useState<boolean>(false);
   const [mode, setMode] = useState<AuthMode>("login");
-  const [message, setMessage] = useState<String>("Welcome!");
+  const [message, setMessage] = useState<string>("Welcome!");
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+
+  async function handleForgotPassword() {
+    if (!email.trim()) {
+      setMessage("Please enter your email address first.");
+      return;
+    }
+
+    const {error} = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+
+    if (error) {
+      console.error("Password reset failed:", error.message);
+      setMessage("Could not send password reset email. Please try again.");
+      return;
+    }
+
+    setMessage("Password reset email sent! Please check your inbox.");
+  }
 
   //recall that this type for event might be wrong
   async function handleSubmit(e: React.SubmitEvent) {
@@ -30,12 +55,19 @@ function LoginForm() {
       });
 
       if(error) {
+        conditionalDash(false);
+        if (error.message === "Invalid login credentials") {
+          setMessage("Username or password is incorrect. Please try again."); 
+          return;
+        }
         console.error('login failed: ', error.message);
         setMessage("Login Failed: " + error.message); 
         return;
       }
 
+      conditionalDash(true);
       setMessage("Login Successful!");
+      navigate("/Dash");
       console.log('Logged in user:', data.user);
 
     } else {
@@ -47,11 +79,13 @@ function LoginForm() {
       if(error) {
         console.error('signup failed:', error.message);
         setMessage("Signup Failed:" + error.message);
+        conditionalDash(false);
         return;
       } 
 
       console.log('Signed up user:', data.user);
       setMessage("Sign-up Successful! Please click the link in your email to create your account, and then login normally.");
+      conditionalDash(false);
     }
     
   }
@@ -71,6 +105,8 @@ function LoginForm() {
                 type="email"
                 placeholder="Enter your email"
                 autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -88,7 +124,7 @@ function LoginForm() {
             </div>
 
             <button type="submit" className="signup-button">
-              <Link className='link' to='/Dash'> {mode === "login" ? "Log In" : "Create Account"} </Link>
+              {mode === "login" ? "Log In" : "Create Account"} 
             </button>
           </form>
         </section>
@@ -104,6 +140,16 @@ function LoginForm() {
           <button type="button" className="signup-button" onClick={() => {setMode("signup"); setIsSelected(true);}}>
             Sign-Up
           </button>
+
+          {mode === "login" && (
+            <button
+              type="button"
+              className="forgot-password-button"
+              onClick={handleForgotPassword}
+            >
+              Forgot Password?
+            </button>
+          )}
         </div>
       </section>   
       )}
@@ -114,7 +160,7 @@ function LoginForm() {
 //above, for the submit button there is a route that needs to be conditional. so when you login, it should call the token auth code 
 //and verify that the token works, then 
 
-function LoginPage() {
+function LoginPage({conditionalDash}: LoginPageProps) {
   return (
     <main className="login-page">
       <div className = "logo-container">
@@ -130,15 +176,11 @@ function LoginPage() {
             <p className='logo-text'>
               social <br/> calendar
             </p>
-            {/* <img
-              src="/social calendar.svg"
-              className="logo-text"
-            /> */}
           </div>
       </div>
 
       <section className="login-container">
-        <LoginForm/>
+        <LoginForm conditionalDash={conditionalDash}/>
       </section>
     </main>
   );

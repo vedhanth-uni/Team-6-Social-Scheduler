@@ -29,7 +29,7 @@ html, body {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 1rem;
+    gap: 0.5rem;
     padding: 1rem;
     position: relative;
     z-index: 10;
@@ -338,6 +338,7 @@ html, body {
     border-radius:5px;
     padding: 9px 9px;
     margin-left: 20px;
+    margin-bottom: 20px;
     min-width: 0;
     display: flex;
     gap: 5px;

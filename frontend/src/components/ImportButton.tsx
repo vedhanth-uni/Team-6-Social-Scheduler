@@ -31,7 +31,7 @@ function ImportButton({ onImported }: ImportButtonProps) {
     return (
         <div>
             <button type="button" className="view-button" onClick={() => fileInput.current?.click()}>
-                Import Schedule
+                Import <br/> Schedule
             </button>
             <input ref={fileInput} type="file" accept=".ics" hidden onChange={handleFile} />
             {status && <span>{status}</span>}

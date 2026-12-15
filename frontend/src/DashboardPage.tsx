@@ -174,7 +174,6 @@ function DashboardPage() {
                 <FindFriend />
                 <FriendsPanel onChange={() => setFriendsVersion((v) => v + 1)} />
                 <Link to='/Feed' className='view-button feed-link'>Feed</Link>
-                <ImportButton onImported={() => setEventsVersion((v) => v + 1)} />
                 <ProfilePopup />
             </header>
 
@@ -208,6 +207,8 @@ function DashboardPage() {
                             />
                         )}
                     </div>
+
+                    <ImportButton onImported={() => setEventsVersion((v) => v + 1)} />
                 </aside>
 
                 <div className='calendar-container'>

@@ -8,10 +8,10 @@ A calendar you share with your friends. Put in your schedule, add friends as **c
 
 ## What you need
 
-- [Git](https://git-scm.com/)
-- [Python 3.12](https://www.python.org/downloads/)
-- [Node.js 22](https://nodejs.org/)
-- Our Supabase keys (ask a team member)
+- [Git](https://git-scm.com/downloads)
+- [Python 3.12 or newer](https://www.python.org/downloads/) (on Windows, tick **"Add Python to PATH"** in the installer)
+- [Node.js 22 LTS](https://nodejs.org/)
+- A free [Supabase](https://supabase.com/) account
 
 ## 1. Get the code
 
@@ -21,7 +21,21 @@ cd Team-6-Social-Scheduler
 git checkout development
 ```
 
-## 2. Start the backend
+## 2. Set up Supabase
+
+Supabase is our database and handles logins. You don't need to make any tables, the backend creates them the first time it runs.
+
+1. Make a new project at [supabase.com/dashboard](https://supabase.com/dashboard). Write down the **database password** you set.
+2. Click **Connect** at the top of your project and copy three things:
+   - the **Session pooler** connection string (under the database / connection string section)
+   - the **Project URL**
+   - the **publishable key** (starts with `sb_publishable_`)
+
+   If you can't find them, see Supabase's guides: [connection string](https://supabase.com/docs/guides/database/connecting-to-postgres) and [API keys](https://supabase.com/docs/guides/getting-started/api-keys).
+3. In **Authentication → URL Configuration**, add `http://localhost:5173/reset-password` to **Redirect URLs** so forgot password works. ([guide](https://supabase.com/docs/guides/auth/redirect-urls))
+4. In **Authentication → Sign In / Providers → Email**, turn off **Confirm email** so test accounts can log in right away.
+
+## 3. Start the backend
 
 ```bash
 cd backend
@@ -31,7 +45,9 @@ python -m venv .venv
 Turn on the virtual environment:
 
 - Mac/Linux: `source .venv/bin/activate`
-- Windows: `.venv\Scripts\Activate.ps1`
+- Windows (PowerShell): `.venv\Scripts\Activate.ps1`
+
+You should see `(.venv)` at the start of your terminal line.
 
 Install the packages:
 
@@ -47,16 +63,21 @@ pip install -r requirements.txt
 
 Make your settings file:
 
-```bash
-cp .env.example .env
+- Mac/Linux: `cp .env.example .env`
+- Windows: `copy .env.example .env`
+
+Open `backend/.env` in a text editor and set these two lines:
+
+```
+DATABASE_URL=postgresql+psycopg://postgres.abcdefgh:YOUR_PASSWORD@aws-0-us-east-1.pooler.supabase.com:5432/postgres
+SUPABASE_URL=https://abcdefgh.supabase.co
 ```
 
-(On Windows: `copy .env.example .env`)
+For `DATABASE_URL`, paste the Session pooler string from step 2 and change two things:
+- `postgresql://` becomes **`postgresql+psycopg://`** (the backend won't start without this)
+- `[YOUR-PASSWORD]` becomes your database password (no brackets)
 
-Open `.env` and fill in these two from the Supabase dashboard. Leave everything else as it is.
-
-- `DATABASE_URL`: Project Settings → Database → connection string (URI)
-- `SUPABASE_URL`: Project Settings → API → Project URL
+Leave everything else in the file as it is.
 
 Run it:
 
@@ -64,26 +85,24 @@ Run it:
 uvicorn app.main:app --reload --port 8000
 ```
 
-Go to http://localhost:8000/health. If you see a message, the backend is working.
+Open http://localhost:8000/health. If you see `WE'RE LIVE!!!`, the backend is working. Leave this terminal open.
 
-## 3. Start the frontend
+## 4. Start the frontend
 
-Open a **second terminal** and leave the backend running.
+Open a **second terminal** in the project folder:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Make a file called `frontend/.env.local` and paste this in, using your Supabase values:
+Create a file called `.env.local` inside the `frontend` folder with your values from step 2:
 
 ```
-VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+VITE_SUPABASE_URL=https://abcdefgh.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxx
 VITE_API_URL=http://127.0.0.1:8000
 ```
-
-Both are in Supabase under Project Settings → API.
 
 Run it:
 
@@ -91,34 +110,40 @@ Run it:
 npm run dev
 ```
 
-Go to http://localhost:5173 and sign up.
+Open http://localhost:5173.
 
-## 4. Supabase settings (one time)
+## 5. Check that it works
 
-In Supabase, go to **Authentication**:
-
-- **URL Configuration:** add `http://localhost:5173/reset-password` to Redirect URLs (needed for forgot password).
-- **Sign In / Providers → Email:** turn off "Confirm email" if you don't want to confirm every test account by email.
+1. Click **Sign-Up**, make an account, then log in. You should land on the calendar.
+2. Click **+ Add Event** and make an event. It shows up on the calendar.
+3. To try the social features, open a private/incognito window and sign up a second account. From the first account click **Find Friends**, search for the second one, and add them. Accept the request from the second account, then tick each other under **Friends** to see each other's events.
 
 ## Running the tests
+
+Backend (with `(.venv)` turned on):
 
 ```bash
 cd backend
 python -m pytest tests
 ```
 
+Frontend:
+
 ```bash
 cd frontend
 npm test
 ```
 
-Tests also run automatically on GitHub every time someone pushes.
+These don't need Supabase. They also run automatically on GitHub every time someone pushes.
 
 ## Common problems
 
 | Problem | Fix |
 | --- | --- |
-| `UnicodeDecodeError` when the backend starts | `.env` was saved in the wrong format. Make it in VS Code or Notepad, not with `echo` in PowerShell. |
-| `failed to resolve host 'host'` | `DATABASE_URL` is still the example. Paste the real one. |
-| Everything gives a 401 error | Log in again, and make sure `SUPABASE_URL` matches `VITE_SUPABASE_URL`. |
-| Can't find a friend in search | They need to log in once first. |
+| `running scripts is disabled on this system` when activating on Windows | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` in PowerShell, type `Y`, then try again. |
+| `No module named 'psycopg2'` | `DATABASE_URL` has to start with `postgresql+psycopg://`, not `postgresql://`. |
+| `failed to resolve host 'host'` | `DATABASE_URL` is still the example value. Paste in your real one. |
+| `UnicodeDecodeError` when the backend starts | `.env` was saved in the wrong format. Create it in VS Code or Notepad, not with `echo` in PowerShell. |
+| `password authentication failed` | The password in `DATABASE_URL` is wrong. You can reset it in Supabase under Project Settings → Database. |
+| Everything gives a 401 error | Log out and back in, and check that `SUPABASE_URL` in `backend/.env` matches `VITE_SUPABASE_URL` in `frontend/.env.local`. |
+| Can't find a friend in search | They need to log in once first so their profile gets created. |

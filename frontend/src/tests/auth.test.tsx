@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { AuthApiError } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     getSession: vi.fn(),
     getUser: vi.fn(),
     signOut: vi.fn(),
+    signInWithPassword: vi.fn(),
     listener: null as AuthListener | null,
 }));
 
@@ -23,7 +24,7 @@ vi.mock('../api files/supabaseClient', () => ({
             getSession: mocks.getSession,
             getUser: mocks.getUser,
             signOut: mocks.signOut,
-            signInWithPassword: vi.fn(),
+            signInWithPassword: mocks.signInWithPassword,
             signUp: vi.fn(),
             onAuthStateChange: (cb: AuthListener) => {
                 mocks.listener = cb;
@@ -157,5 +158,43 @@ describe('login redirect', () => {
         renderAt(`/?next=${encodeURIComponent('//evil.example.com')}`);
 
         expect(await screen.findByText('dashboard')).toBeInTheDocument();
+    });
+});
+
+describe('login form', () => {
+    function logIn(password: string) {
+        fireEvent.change(screen.getByPlaceholderText('Enter your email'), { target: { value: 'misha@example.com' } });
+        fireEvent.change(screen.getByPlaceholderText('Enter your password'), { target: { value: password } });
+        fireEvent.click(screen.getByRole('button', { name: 'Log In' }));
+    }
+
+    it('shows the error and the forgot password button after a wrong password', async () => {
+        mocks.signInWithPassword.mockResolvedValue({
+            data: { user: null, session: null },
+            error: { message: 'Invalid login credentials' },
+        });
+        renderAt('/');
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Login' }));
+        logIn('wrong');
+
+        expect(await screen.findByText('Username or password is incorrect. Please try again.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Forgot Password?' })).toBeInTheDocument();
+    });
+
+    it('logging in through the form returns to the friend request email page', async () => {
+        mocks.signInWithPassword.mockImplementation(async () => {
+            // supabase reports the new session to listeners before signIn resolves
+            act(() => mocks.listener?.('SIGNED_IN', SESSION));
+            return { data: { user: { id: 'user-1' }, session: SESSION }, error: null };
+        });
+        renderAt(`/?next=${encodeURIComponent('/friends/respond?token=7&action=accept')}`);
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Login' }));
+        logIn('right');
+
+        expect(await screen.findByText('respond page')).toBeInTheDocument();
+        await new Promise((r) => setTimeout(r, 50));
+        expect(screen.getByTestId('path')).toHaveTextContent('/friends/respond?token=7&action=accept');
     });
 });

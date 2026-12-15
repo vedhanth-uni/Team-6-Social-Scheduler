@@ -162,7 +162,7 @@ function EditEventForm({event, onCancel, onDelete, onUpdate}:EditEventFormProps)
                 </div>
                 <div className = "event-form-buttons">
 
-                    <button type = "button" onClick={onCancel}> Close</button> 
+                    <button type = "button" onClick={onCancel}> Exit</button> 
                     <button type = "button" onClick={handleUpdate}>Update Event</button>
                     <button type = "button" className = "delete-event-button" onClick={()=> onDelete(event.id)}>Delete Event</button>
                     

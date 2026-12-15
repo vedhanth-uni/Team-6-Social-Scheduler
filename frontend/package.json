@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:pipeline": "vitest run --config vitest.pipeline.config.ts"
+
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

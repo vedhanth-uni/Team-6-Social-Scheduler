@@ -134,16 +134,4 @@ cd frontend
 npm test
 ```
 
-These don't need Supabase. They also run automatically on GitHub every time someone pushes.
 
-## Common problems
-
-| Problem | Fix |
-| --- | --- |
-| `running scripts is disabled on this system` when activating on Windows | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` in PowerShell, type `Y`, then try again. |
-| `No module named 'psycopg2'` | `DATABASE_URL` has to start with `postgresql+psycopg://`, not `postgresql://`. |
-| `failed to resolve host 'host'` | `DATABASE_URL` is still the example value. Paste in your real one. |
-| `UnicodeDecodeError` when the backend starts | `.env` was saved in the wrong format. Create it in VS Code or Notepad, not with `echo` in PowerShell. |
-| `password authentication failed` | The password in `DATABASE_URL` is wrong. You can reset it in Supabase under Project Settings → Database. |
-| Everything gives a 401 error | Log out and back in, and check that `SUPABASE_URL` in `backend/.env` matches `VITE_SUPABASE_URL` in `frontend/.env.local`. |
-| Can't find a friend in search | They need to log in once first so their profile gets created. |
